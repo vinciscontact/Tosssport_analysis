@@ -1,0 +1,824 @@
+<title>TOSS Sports — Master Analysis & Turnaround Playbook</title>
+<style>
+  :root{
+    --paper:#FAF6EC;
+    --paper-2:#F3EDDD;
+    --ink:#15241B;
+    --ink-2:rgba(21,36,27,0.72);
+    --ink-3:rgba(21,36,27,0.55);
+    --pitch:#14291D;
+    --pitch-2:#1C3627;
+    --cream:#EFE9D8;
+    --cream-2:rgba(239,233,216,0.75);
+    --lime:#C6E93B;
+    --wood:#C0904F;
+    --wood-dark:#8A6537;
+    --ball:#B23A2C;
+    --ball-soft:rgba(178,58,44,0.12);
+    --line:rgba(21,36,27,0.14);
+    --line-soft:rgba(239,233,216,0.16);
+    --card:#FFFFFF;
+
+    /* chart tokens (validated reference palette) */
+    --chart-surface:#FCFCFB;
+    --series-1:#2a78d6;
+    --series-2:#eb6834;
+    --series-3:#1baf7a;
+    --seq-250:#86b6ef; --seq-350:#5598e7; --seq-450:#2a78d6; --seq-550:#1c5cab; --seq-650:#104281;
+    --grid:#e1e0d9;
+    --axis:#c3c2b7;
+    --muted:#898781;
+    --status-critical:#d03b3b;
+    --status-warning:#fab219;
+    --status-good:#0ca30c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      --paper:#0F1A13;
+      --paper-2:#132018;
+      --ink:#EFE9D8;
+      --ink-2:rgba(239,233,216,0.75);
+      --ink-3:rgba(239,233,216,0.55);
+      --pitch:#0B140F;
+      --pitch-2:#152418;
+      --card:#16241B;
+      --line:rgba(239,233,216,0.14);
+      --ball-soft:rgba(210,90,74,0.16);
+      --chart-surface:#1a1a19;
+      --series-1:#3987e5;
+      --series-2:#d95926;
+      --series-3:#199e70;
+      --grid:#2c2c2a;
+      --axis:#383835;
+      --muted:#898781;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0F1A13;
+    --paper-2:#132018;
+    --ink:#EFE9D8;
+    --ink-2:rgba(239,233,216,0.75);
+    --ink-3:rgba(239,233,216,0.55);
+    --pitch:#0B140F;
+    --pitch-2:#152418;
+    --card:#16241B;
+    --line:rgba(239,233,216,0.14);
+    --ball-soft:rgba(210,90,74,0.16);
+    --chart-surface:#1a1a19;
+    --series-1:#3987e5;
+    --series-2:#d95926;
+    --series-3:#199e70;
+    --grid:#2c2c2a;
+    --axis:#383835;
+    --muted:#898781;
+  }
+  :root[data-theme="light"]{
+    --paper:#FAF6EC; --paper-2:#F3EDDD; --ink:#15241B; --ink-2:rgba(21,36,27,0.72); --ink-3:rgba(21,36,27,0.55);
+    --pitch:#14291D; --pitch-2:#1C3627; --card:#FFFFFF; --line:rgba(21,36,27,0.14); --ball-soft:rgba(178,58,44,0.12);
+    --chart-surface:#FCFCFB; --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a;
+    --grid:#e1e0d9; --axis:#c3c2b7; --muted:#898781;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height:1.58; font-size:16px;
+  }
+  .mono{font-family:Consolas, "Cascadia Mono", ui-monospace, monospace;}
+  h1,h2,h3{margin:0;}
+  .display{
+    font-weight:800; text-transform:uppercase; letter-spacing:-0.5px; line-height:1.02;
+  }
+  a{color:inherit;}
+  img{max-width:100%;}
+
+  /* ===== ALERT BANNER ===== */
+  .alert{
+    background:var(--ball); color:#FBF3EF; padding:14px 6vw;
+    display:flex; gap:14px; align-items:flex-start; font-size:0.95rem;
+  }
+  .alert .mono{flex:none; font-size:11px; letter-spacing:2px; text-transform:uppercase; border:1px solid rgba(251,243,239,0.5); padding:3px 8px; margin-top:2px;}
+  .alert b{font-weight:700;}
+
+  /* ===== HERO ===== */
+  .hero{
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(198,233,59,0.10), transparent 55%),
+      repeating-linear-gradient(180deg, rgba(239,233,216,0.03) 0px, rgba(239,233,216,0.03) 1px, transparent 1px, transparent 72px),
+      linear-gradient(180deg, var(--pitch) 0%, var(--pitch-2) 100%);
+    color:var(--cream);
+    padding:56px 6vw 44px;
+    border-bottom:6px solid var(--lime);
+  }
+  .hero-top{display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; align-items:flex-start;}
+  .brand-tag{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:Consolas, ui-monospace, monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--lime); border:1px solid rgba(198,233,59,0.4); padding:6px 12px;
+  }
+  .brand-tag::before{content:"●"; color:#D25A4A; font-size:10px;}
+  .live-tag{font-family:Consolas, ui-monospace, monospace; font-size:12px; color:var(--cream-2); text-align:right; line-height:1.6;}
+  h1.display{font-size:clamp(2.4rem, 6vw, 5rem); margin-top:26px; max-width:18ch; text-wrap:balance;}
+  h1 .lime{color:var(--lime);}
+  .hero-sub{max-width:660px; margin-top:18px; font-size:1.06rem; color:var(--cream-2);}
+  .hero-sub b{color:var(--cream); font-weight:600;}
+
+  .scoreboard{
+    margin-top:40px; display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+    border-top:1px solid var(--line-soft); border-left:1px solid var(--line-soft);
+  }
+  .score-cell{border-right:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); padding:16px;}
+  .score-num{font-weight:800; font-size:1.9rem; color:var(--lime); line-height:1; letter-spacing:-0.5px;}
+  .score-num.red{color:#E58273;}
+  .score-label{font-family:Consolas, ui-monospace, monospace; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--cream-2); margin-top:8px;}
+
+  /* ===== NAV ===== */
+  .nav{
+    position:sticky; top:0; z-index:50; background:var(--paper);
+    border-bottom:1px solid var(--line); display:flex; gap:2px; overflow-x:auto; padding:0 6vw;
+  }
+  .nav a{
+    font-family:Consolas, ui-monospace, monospace; font-size:12px; letter-spacing:0.5px; text-transform:uppercase;
+    padding:15px 13px; white-space:nowrap; text-decoration:none; color:var(--ink-3);
+    border-bottom:3px solid transparent;
+  }
+  .nav a:hover{color:var(--ink); border-bottom-color:var(--wood);}
+  .nav a:focus-visible{outline:2px solid var(--wood); outline-offset:-2px;}
+
+  /* ===== LAYOUT ===== */
+  main{max-width:1180px; margin:0 auto; padding:0 6vw;}
+  section{padding:68px 0; border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:none;}
+  .over-tag{
+    font-family:Consolas, ui-monospace, monospace; font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--wood-dark); display:flex; align-items:center; gap:10px; margin-bottom:10px;
+  }
+  :root[data-theme="dark"] .over-tag{color:var(--wood);}
+  @media (prefers-color-scheme: dark){ :root:where(:not([data-theme="light"])) .over-tag{color:var(--wood);} }
+  .over-tag::before{content:""; width:26px; height:2px; background:var(--ball);}
+  h2.display{font-size:clamp(1.6rem,3.2vw,2.4rem); margin-bottom:14px; text-wrap:balance;}
+  .section-intro{max-width:760px; color:var(--ink-2); font-size:1.02rem; margin-bottom:34px;}
+  .section-intro b{color:var(--ink);}
+
+  .callout{
+    background:var(--pitch); color:var(--cream); padding:24px 28px;
+    border-left:5px solid var(--ball); margin:28px 0 8px;
+  }
+  .callout .tag{font-family:Consolas, ui-monospace, monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#E58273; margin-bottom:10px;}
+  .callout p{margin:0; color:var(--cream-2); font-size:0.98rem;}
+  .callout p+p{margin-top:10px;}
+  .callout b{color:var(--cream);}
+  .callout.lime{border-left-color:var(--lime);}
+  .callout.lime .tag{color:var(--lime);}
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  @media(max-width:840px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+  .card{border:1px solid var(--line); background:var(--card); padding:22px 24px;}
+  .card h3{font-weight:700; font-size:1.02rem; margin-bottom:8px;}
+  .card ul, .card ol{margin:8px 0 0; padding-left:18px;}
+  .card li{margin-bottom:6px; font-size:0.95rem; color:var(--ink-2);}
+  .card li b{color:var(--ink);}
+  .card p{font-size:0.95rem; color:var(--ink-2); margin:0 0 8px;}
+
+  /* tables */
+  table{width:100%; border-collapse:collapse; font-size:0.92rem;}
+  th{
+    font-family:Consolas, ui-monospace, monospace; font-size:10.5px; letter-spacing:1px; text-transform:uppercase;
+    text-align:left; background:var(--pitch); color:var(--lime); padding:11px 12px; font-weight:600;
+  }
+  td{padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+  td b{font-weight:700;}
+  tr:nth-child(even) td{background:rgba(192,144,79,0.07);}
+  .table-wrap{overflow-x:auto; border:1px solid var(--line); margin-top:8px;}
+  .num{font-variant-numeric:tabular-nums;}
+
+  .pill{
+    display:inline-block; font-family:Consolas, ui-monospace, monospace; font-size:10.5px; letter-spacing:0.5px;
+    padding:3px 9px; border-radius:20px; text-transform:uppercase; font-weight:600; white-space:nowrap;
+  }
+  .pill-crit{background:rgba(208,59,59,0.16); color:#B02A2A;}
+  .pill-high{background:rgba(178,58,44,0.13); color:#A03426;}
+  .pill-med{background:rgba(192,144,79,0.22); color:#7A5A2E;}
+  .pill-low{background:rgba(12,131,60,0.14); color:#1E6B33;}
+  :root[data-theme="dark"] .pill-crit{background:rgba(208,59,59,0.25); color:#F0A0A0;}
+  :root[data-theme="dark"] .pill-high{background:rgba(210,90,74,0.22); color:#EFA396;}
+  :root[data-theme="dark"] .pill-med{background:rgba(192,144,79,0.25); color:#DEB887;}
+  :root[data-theme="dark"] .pill-low{background:rgba(12,163,12,0.2); color:#8FD98F;}
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])) .pill-crit{background:rgba(208,59,59,0.25); color:#F0A0A0;}
+    :root:where(:not([data-theme="light"])) .pill-high{background:rgba(210,90,74,0.22); color:#EFA396;}
+    :root:where(:not([data-theme="light"])) .pill-med{background:rgba(192,144,79,0.25); color:#DEB887;}
+    :root:where(:not([data-theme="light"])) .pill-low{background:rgba(12,163,12,0.2); color:#8FD98F;}
+  }
+
+  .checklist{list-style:none; margin:14px 0 0; padding:0;}
+  .checklist li{display:flex; gap:12px; padding:12px 0; border-bottom:1px dashed var(--line); font-size:0.95rem;}
+  .checklist li::before{
+    content:"✓"; flex:none; width:22px; height:22px; border-radius:50%; background:var(--lime); color:#14291D;
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; margin-top:1px;
+  }
+  .checklist b{display:block; margin-bottom:2px;}
+  .checklist .dim{color:var(--ink-3); font-size:0.9rem;}
+
+  /* ===== CHART FIGURES ===== */
+  .fig{
+    border:1px solid var(--line); background:var(--chart-surface); padding:20px 22px 14px; margin-top:20px;
+  }
+  .fig h3{font-weight:700; font-size:1rem; margin-bottom:2px;}
+  .fig .fig-sub{font-size:0.85rem; color:var(--muted); margin:0 0 14px;}
+  .fig svg{display:block; width:100%; height:auto;}
+  .fig text{font-family:"Segoe UI", system-ui, sans-serif;}
+  .legend{display:flex; gap:18px; flex-wrap:wrap; margin:10px 0 4px; font-size:0.85rem; color:var(--ink-2);}
+  .legend span{display:inline-flex; align-items:center; gap:7px;}
+  .legend i{width:12px; height:12px; border-radius:3px; display:inline-block;}
+  .fig-note{font-size:0.8rem; color:var(--muted); margin:10px 0 4px;}
+
+  .bar-hover{cursor:default;}
+  .bar-hover:hover{opacity:0.85;}
+  .pt{cursor:default;}
+
+  #tip{
+    position:fixed; z-index:99; pointer-events:none; display:none;
+    background:var(--pitch); color:var(--cream); font-size:12.5px; padding:7px 11px;
+    border:1px solid rgba(198,233,59,0.35); max-width:260px; line-height:1.45;
+  }
+  #tip b{color:var(--lime);}
+
+  /* phases */
+  .phase-head{display:flex; align-items:baseline; gap:14px; margin:40px 0 12px;}
+  .phase-head:first-of-type{margin-top:0;}
+  .phase-name{font-weight:800; text-transform:uppercase; font-size:1.2rem; letter-spacing:-0.3px;}
+  .phase-window{font-family:Consolas, ui-monospace, monospace; font-size:12px; color:var(--wood-dark);}
+  :root[data-theme="dark"] .phase-window{color:var(--wood);}
+  @media (prefers-color-scheme: dark){ :root:where(:not([data-theme="light"])) .phase-window{color:var(--wood);} }
+
+  footer{
+    background:var(--pitch); color:var(--cream-2); padding:34px 6vw; font-size:0.85rem;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+  footer b{color:var(--cream);}
+
+  ::selection{background:var(--lime); color:#14291D;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+</style>
+
+<div class="alert" role="alert">
+  <span class="mono">Critical</span>
+  <span><b>tossports.in is offline right now.</b> Every URL — homepage, shop, all product pages — resolves to a GoDaddy parked-domain ad page. Google still ranks the old pages, so real buyers are clicking through and landing on ads for other companies. Until the new site ships, this is the single biggest leak in the business. Fix path in Over 02 below.</span>
+</div>
+
+<header class="hero">
+  <div class="hero-top">
+    <span class="brand-tag">tossports.in · @toss_sportz · Chennai</span>
+    <span class="live-tag">MASTER ANALYSIS v2 · AUG 2026<br>Supersedes: strategy-roadmap v1</span>
+  </div>
+  <h1 class="display">The master plan to make TOSS <span class="lime">the bat</span> tennis-ball cricket asks for.</h1>
+  <p class="hero-sub">A complete reworked analysis for <b>Toss Sports India</b> — every pain point named, costed, and sequenced; the website emergency handled first; and a 12-month growth model you can actually track. Where a number is an estimate, it's labeled as one — the first job of this plan is to replace estimates with the client's real figures.</p>
+
+  <div class="scoreboard">
+    <div class="score-cell"><div class="score-num">37K</div><div class="score-label">IG followers (live, Aug 2026)</div></div>
+    <div class="score-cell"><div class="score-num">12,000+</div><div class="score-label">Buyers claimed on IG bio</div></div>
+    <div class="score-cell"><div class="score-num">4.8★</div><div class="score-label">Google · 190 reviews</div></div>
+    <div class="score-cell"><div class="score-num">2</div><div class="score-label">Stores · Ramapuram + Kolathur</div></div>
+    <div class="score-cell"><div class="score-num">₹2L</div><div class="score-label">Est. monthly revenue (unverified)</div></div>
+    <div class="score-cell"><div class="score-num red">0</div><div class="score-label">Working website pages today</div></div>
+  </div>
+</header>
+
+<nav class="nav">
+  <a href="#reality">Reality Check</a>
+  <a href="#pain">01 · Pain Points</a>
+  <a href="#website">02 · Website Rescue</a>
+  <a href="#engine">03 · Growth Engine</a>
+  <a href="#money">04 · Money Model</a>
+  <a href="#roadmap">05 · Roadmap</a>
+  <a href="#data">06 · Data To Collect</a>
+</nav>
+
+<main>
+
+  <!-- ============ REALITY CHECK ============ -->
+  <section id="reality">
+    <div class="over-tag">Before the strategy</div>
+    <h2 class="display">The honest starting line</h2>
+    <p class="section-intro">What changed since the last analysis: the Instagram grew from ~23K to <b>37K followers</b> — the brand is genuinely gaining momentum — but the website went <b>fully offline</b>, and the domain now serves GoDaddy's parking ads. The business is currently running on two of its three legs: walk-ins and WhatsApp/Instagram DMs. The third leg (online orders, all-India) is severed exactly when social growth is sending it the most traffic it has ever had.</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>What's working</h3>
+        <ul>
+          <li>Social proof engine: 4.8★ across 190 Google reviews, customers in UK / USA / UAE / Saudi</li>
+          <li>Instagram compounding: 37K followers, 510 posts, an active YouTube channel</li>
+          <li>Two physical stores with real guided-selection expertise — the thing online rivals can't copy</li>
+          <li>Category depth: 45+ SKUs across soft, medium, hard, Sri Lankan and Kashmir willow</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What's broken</h3>
+        <ul>
+          <li><b>Website dead</b> — domain parked; indexed Google results send buyers to ad pages</li>
+          <li>No financial visibility — even the owner's investment level is unknown to the team</li>
+          <li>Manufacturing capacity undocumented — growth plans can't be sized against it</li>
+          <li>All online selling is manual (DMs) — no automation, no funnel, no tracking</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What this plan does</h3>
+        <ul>
+          <li>Stops the bleeding first: domain rescue + new-site launch spec with SEO redirects</li>
+          <li>Names all 8 pain points with severity, cost-to-fix, and owner</li>
+          <li>Models the money: unit economics, ₹50K budget split, 12-month revenue scenarios</li>
+          <li>Sequences everything into a 12-month Gantt with KPIs to review monthly</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="tag">Brutal read</div>
+      <p>A brand posting daily to 37,000 followers while its bio link leads to a <b>GoDaddy ad page</b> is paying to grow someone else's traffic. Every Reel that performs well right now converts attention into a dead end. The new website is not a "project for later" — it is the cork for a leak that gets more expensive every week the audience grows.</p>
+    </div>
+  </section>
+
+  <!-- ============ 01 PAIN POINTS ============ -->
+  <section id="pain">
+    <div class="over-tag">Over 01</div>
+    <h2 class="display">Pain-Point Ledger — every problem, costed and owned</h2>
+    <p class="section-intro">Each pain point below is stated with its evidence, its business cost, the fix, and roughly what the fix costs. Severity is scored by monthly revenue at risk. This table is the working backlog — review it monthly and retire lines as they're fixed.</p>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>#</th><th>Pain point</th><th>Severity</th><th>Evidence</th><th>What it costs the business</th><th>The fix</th><th>Fix cost / time</th></tr>
+        <tr>
+          <td class="mono">P1</td>
+          <td><b>Website offline; domain parked at GoDaddy</b></td>
+          <td><span class="pill pill-crit">Critical</span></td>
+          <td>All tossports.in URLs serve GoDaddy's lander; Google still indexes /shop/, product pages, policies</td>
+          <td>100% of online orders; SEO equity decaying weekly; ad/bio clicks wasted; brand looks defunct to anyone who Googles it</td>
+          <td>Point DNS to a holding page within days (not weeks); launch new site with 301 redirects for every indexed URL (map in Over 02)</td>
+          <td>₹0–2K interim · new site per Over 02</td>
+        </tr>
+        <tr>
+          <td class="mono">P2</td>
+          <td><b>Zero financial visibility</b></td>
+          <td><span class="pill pill-high">High</span></td>
+          <td>Owner's total investment unknown; revenue is an estimate; no channel-level sales split</td>
+          <td>Every decision (ads, stock, expansion) is a guess; can't tell which channel actually makes money</td>
+          <td>One shared sheet: daily sales by channel (store / DM / web), monthly costs, ad spend. 15 minutes a day, non-negotiable</td>
+          <td>₹0 · 1 week to habit</td>
+        </tr>
+        <tr>
+          <td class="mono">P3</td>
+          <td><b>Manufacturing capacity undocumented</b></td>
+          <td><span class="pill pill-high">High</span></td>
+          <td>Carried over from v1 analysis; still unresolved</td>
+          <td>Can't size marketing safely — a viral Reel could sell bats that can't be made; stockouts burn trust</td>
+          <td>Document: bats/week by category, lead times, QC steps, supplier dependencies. One working session with production</td>
+          <td>₹0 · 2 days</td>
+        </tr>
+        <tr>
+          <td class="mono">P4</td>
+          <td><b>Instagram is a proof channel, not an acquisition engine</b></td>
+          <td><span class="pill pill-high">High</span></td>
+          <td>Feed dominated by dispatch/parcel content; reach concentrated on existing buyers</td>
+          <td>37K followers growing, but non-follower discovery is weak; growth stays linear instead of compounding</td>
+          <td>Shift ratio: ~20% dispatch proof, ~40% performance-test Reels, ~25% bat-literacy education, ~15% player stories; comment-keyword DM automation</td>
+          <td>Time + ₹0–1K/mo tools</td>
+        </tr>
+        <tr>
+          <td class="mono">P5</td>
+          <td><b>All online orders are manual DMs</b></td>
+          <td><span class="pill pill-med">Medium</span></td>
+          <td>Orders via WhatsApp/IG chat; no cart, no order numbers, no tracking page</td>
+          <td>Owner-time consumed per order; errors; can't scale past what one person can type; no data trail</td>
+          <td>New site checkout + WhatsApp catalogue (WhatsApp Business API later); DM automation routes to one number</td>
+          <td>Part of site build</td>
+        </tr>
+        <tr>
+          <td class="mono">P6</td>
+          <td><b>No repeat-purchase system</b></td>
+          <td><span class="pill pill-med">Medium</span></td>
+          <td>No loyalty, warranty registration, or buyer database; tennis-ball bats are consumables (they crack)</td>
+          <td>Every sale is a first sale; CAC paid repeatedly for the same customer</td>
+          <td>Capture every buyer's WhatsApp at sale; 90-day check-in broadcast; replacement discount + referral code</td>
+          <td>₹0 · ongoing</td>
+        </tr>
+        <tr>
+          <td class="mono">P7</td>
+          <td><b>Brand trapped in Chennai</b></td>
+          <td><span class="pill pill-med">Medium</span></td>
+          <td>Stores, reviews, and tags overwhelmingly Chennai/TN; near-zero presence in WB, MH, NCR turf scenes</td>
+          <td>Addressable market capped at one metro while the category has no national leader</td>
+          <td>Sequenced expansion: saturate TN → West Bengal → Maharashtra (ambassador + consignment model, Over 05)</td>
+          <td>Phase 3 budget</td>
+        </tr>
+        <tr>
+          <td class="mono">P8</td>
+          <td><b>Old site design didn't sell the brand</b></td>
+          <td><span class="pill pill-low">Low*</span></td>
+          <td>v1 audit: generic WooCommerce/WoodMart theme; no guided selection</td>
+          <td>Premium SKUs (GOAT, Hulk, Black Mamba) framed like commodity listings; conversion left on the table</td>
+          <td>*Low only because the new site is already in progress — the blueprint in Over 02 makes sure it fixes conversion, not just looks</td>
+          <td>In current rebuild</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="callout lime">
+      <div class="tag">Priority logic</div>
+      <p>P1–P3 are <b>foundation problems</b> — fixing them costs almost nothing but unlocks everything else. P4–P6 are <b>engine problems</b> — they determine whether growth compounds. P7 is a <b>scale problem</b> — it only matters once the engine runs. Do them in that order; doing P7 before P1 is building a second floor on a house with no front door.</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 WEBSITE RESCUE ============ -->
+  <section id="website">
+    <div class="over-tag">Over 02</div>
+    <h2 class="display">Website Rescue &amp; New-Site Blueprint</h2>
+    <p class="section-intro">The client is already building a new website — good. This section makes sure the new site <b>recovers what the old one earned</b> (rankings, indexed URLs, trust) and fixes the conversion problems the old one had. Two tracks: an emergency track for this week, and a launch spec for the build.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Track A — This week (before the new site is ready)</h3>
+        <ul class="checklist">
+          <li><div><b>Confirm who controls the domain &amp; where DNS points</b><span class="dim">If domain expired into parking, renew immediately — auction loss of tossports.in would be catastrophic</span></div></li>
+          <li><div><b>Replace the parked page with a branded holding page</b><span class="dim">Logo, "New store arriving", WhatsApp order button (8939981055), store addresses, IG link — 1 page, ₹0, hours not weeks</span></div></li>
+          <li><div><b>Fix the Instagram bio link + Google Business Profile links</b><span class="dim">Point to the holding page or WhatsApp catalogue — right now they feed the parked page</span></div></li>
+          <li><div><b>Screenshot-audit what Google has indexed</b><span class="dim">site:tossports.in — this list becomes the 301 redirect map below</span></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Track B — New-site launch requirements</h3>
+        <ul>
+          <li><b>301 redirects for every indexed URL</b> — non-negotiable, or years of SEO die at launch (map at right)</li>
+          <li><b>"Which bat is right for you?" quiz</b> — replicates the in-store guidance that reviews rave about; the single biggest conversion feature</li>
+          <li><b>WhatsApp-first checkout</b> — a "Order on WhatsApp" button beside every Add-to-Cart; that's how this audience actually buys</li>
+          <li><b>Weight &amp; willow-grade filters</b> (750g/850g, soft/medium/hard ball) — the brand's technical edge made navigable</li>
+          <li><b>Product schema + reviews markup</b> — win back rich results; embed the 190 Google reviews as trust strip</li>
+          <li><b>Speed budget: under 3s on 4G</b> — buyers are on phones at turf grounds, not desktops</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="fig">
+      <h3>301 redirect map — old indexed URLs that must not 404</h3>
+      <p class="fig-sub">Found still ranking in Google, Aug 2026. Give this table to the developer as launch acceptance criteria.</p>
+      <div class="table-wrap" style="border:none; margin:0;">
+        <table>
+          <tr><th>Old URL (indexed)</th><th>Redirect to (new site)</th></tr>
+          <tr><td class="mono">/shop/</td><td>New shop / all-products page</td></tr>
+          <tr><td class="mono">/product/ys-srilankan-bat/</td><td>Matching Sri Lankan willow product</td></tr>
+          <tr><td class="mono">/product/mercury-pro/</td><td>Matching Mercury+ Pro product</td></tr>
+          <tr><td class="mono">/product/kerala-scoop-triple-blade-2/</td><td>Matching Kerala Scoop product</td></tr>
+          <tr><td class="mono">/product/sulta-hard-tennis-scoop-bat/</td><td>Matching Sultan Hard Scoop product</td></tr>
+          <tr><td class="mono">/product-category/srilankan/</td><td>Sri Lankan willow category</td></tr>
+          <tr><td class="mono">/product-category/soft-weight-tennis-bat/</td><td>Soft tennis bat category</td></tr>
+          <tr><td class="mono">/privacy-policy-2/</td><td>New privacy policy</td></tr>
+          <tr><td class="mono">/terms-and-conditions/</td><td>New terms page</td></tr>
+          <tr><td class="mono">/compare/ and any other legacy URLs</td><td>Homepage (catch-all rule)</td></tr>
+        </table>
+      </div>
+      <p class="fig-note">Rule of thumb: redirect to the closest equivalent page, never blanket-redirect everything to the homepage except as a final catch-all.</p>
+    </div>
+  </section>
+
+  <!-- ============ 03 GROWTH ENGINE ============ -->
+  <section id="engine">
+    <div class="over-tag">Over 03</div>
+    <h2 class="display">The Growth Engine — where sales come from</h2>
+    <p class="section-intro">Today the business runs on walk-ins and DMs. The target state adds two channels (website, wholesale/teams) without weakening the two that work. Numbers below marked <b>est.</b> are modeled placeholders — replacing them with the client's real records is task one of Over 06.</p>
+
+    <div class="fig">
+      <h3>Channel mix — today vs. 12-month target</h3>
+      <p class="fig-sub">Share of monthly revenue by channel. Today's split is estimated from owner interviews; website is 0% because the site is down.</p>
+      <div class="legend">
+        <span><i style="background:var(--series-1)"></i>Today (est.)</span>
+        <span><i style="background:var(--series-2)"></i>Month-12 target</span>
+      </div>
+      <svg viewBox="0 0 720 260" role="img" aria-label="Grouped bar chart comparing revenue share by channel today versus the 12 month target. Walk-ins 60 percent today, 35 percent target. WhatsApp and Instagram DMs 40 today, 30 target. Website 0 today, 25 target. Wholesale and teams 0 today, 10 target.">
+        <line x1="150" y1="10" x2="150" y2="240" stroke="var(--axis)" stroke-width="1"/>
+        <!-- Walk-ins -->
+        <text x="140" y="34" text-anchor="end" font-size="12.5" fill="var(--ink-2)">Walk-ins</text>
+        <rect class="bar-hover" data-tip="<b>Walk-ins today:</b> ~60% of revenue (est.)" x="150" y="18" width="330" height="14" rx="4" fill="var(--series-1)"/>
+        <text x="486" y="30" font-size="11.5" fill="var(--ink-2)" class="num">60%</text>
+        <rect class="bar-hover" data-tip="<b>Walk-ins target:</b> 35% — same rupees, smaller share as online grows" x="150" y="36" width="192" height="14" rx="4" fill="var(--series-2)"/>
+        <text x="348" y="48" font-size="11.5" fill="var(--ink-2)" class="num">35%</text>
+        <!-- DMs -->
+        <text x="140" y="92" text-anchor="end" font-size="12.5" fill="var(--ink-2)">WhatsApp / IG DMs</text>
+        <rect class="bar-hover" data-tip="<b>DMs today:</b> ~40% of revenue (est.), fully manual" x="150" y="76" width="220" height="14" rx="4" fill="var(--series-1)"/>
+        <text x="376" y="88" font-size="11.5" fill="var(--ink-2)" class="num">40%</text>
+        <rect class="bar-hover" data-tip="<b>DMs target:</b> 30% — automated intake, same channel" x="150" y="94" width="165" height="14" rx="4" fill="var(--series-2)"/>
+        <text x="321" y="106" font-size="11.5" fill="var(--ink-2)" class="num">30%</text>
+        <!-- Website -->
+        <text x="140" y="150" text-anchor="end" font-size="12.5" fill="var(--ink-2)">Website</text>
+        <rect class="bar-hover" data-tip="<b>Website today:</b> 0% — site is offline (P1)" x="150" y="134" width="3" height="14" rx="1.5" fill="var(--series-1)"/>
+        <text x="159" y="146" font-size="11.5" fill="var(--status-critical)" font-weight="600" class="num">0% — site down</text>
+        <rect class="bar-hover" data-tip="<b>Website target:</b> 25% — all-India orders through the new site" x="150" y="152" width="138" height="14" rx="4" fill="var(--series-2)"/>
+        <text x="294" y="164" font-size="11.5" fill="var(--ink-2)" class="num">25%</text>
+        <!-- Wholesale -->
+        <text x="140" y="208" text-anchor="end" font-size="12.5" fill="var(--ink-2)">Wholesale / teams</text>
+        <rect class="bar-hover" data-tip="<b>Wholesale today:</b> ~0% — no formal program" x="150" y="192" width="3" height="14" rx="1.5" fill="var(--series-1)"/>
+        <text x="159" y="204" font-size="11.5" fill="var(--muted)" class="num">~0%</text>
+        <rect class="bar-hover" data-tip="<b>Wholesale target:</b> 10% — academies, tournament teams, consignment retail" x="150" y="210" width="55" height="14" rx="4" fill="var(--series-2)"/>
+        <text x="211" y="222" font-size="11.5" fill="var(--ink-2)" class="num">10%</text>
+      </svg>
+    </div>
+
+    <div class="fig">
+      <h3>The Instagram → order funnel, monthly (modeled)</h3>
+      <p class="fig-sub">Estimated from typical retail-IG benchmarks at 37K followers — bar lengths are illustrative, not to scale; the labeled numbers are what matter. Real values come from IG Insights + the sales sheet (Over 06).</p>
+      <svg viewBox="0 0 720 240" role="img" aria-label="Funnel: estimated monthly reach 55,000, profile visits 4,000, WhatsApp or DM inquiries 700, orders 150, repeat orders 20.">
+        <g font-size="12.5">
+          <text x="180" y="30" text-anchor="end" fill="var(--ink-2)">Monthly reach</text>
+          <rect class="bar-hover" data-tip="<b>Reach:</b> est. 55,000 accounts/month. Grow with performance-test Reels aimed at non-followers." x="190" y="17" width="500" height="18" rx="4" fill="var(--seq-250)"/>
+          <text x="196" y="31" font-size="11.5" fill="#0d366b" font-weight="600" class="num">≈ 55,000 accounts</text>
+
+          <text x="180" y="74" text-anchor="end" fill="var(--ink-2)">Profile visits</text>
+          <rect class="bar-hover" data-tip="<b>Profile visits:</b> est. 4,000 (≈7% of reach). Bio rewrite + intent-routed link lifts the next step." x="190" y="61" width="290" height="18" rx="4" fill="var(--seq-350)"/>
+          <text x="196" y="75" font-size="11.5" fill="#ffffff" font-weight="600" class="num">≈ 4,000 · 7.3%</text>
+
+          <text x="180" y="118" text-anchor="end" fill="var(--ink-2)">DM / WhatsApp inquiries</text>
+          <rect class="bar-hover" data-tip="<b>Inquiries:</b> est. 700/month. Comment-keyword automation (comment 'BAT' → auto-DM) is the multiplier here." x="190" y="105" width="170" height="18" rx="4" fill="var(--seq-450)"/>
+          <text x="196" y="119" font-size="11.5" fill="#ffffff" font-weight="600" class="num">≈ 700 · 17.5%</text>
+
+          <text x="180" y="162" text-anchor="end" fill="var(--ink-2)">Orders</text>
+          <rect class="bar-hover" data-tip="<b>Orders:</b> est. 150/month across all channels at ₹2L revenue and ≈₹1,300 AOV." x="190" y="149" width="95" height="18" rx="4" fill="var(--seq-550)"/>
+          <text x="196" y="163" font-size="11.5" fill="#ffffff" font-weight="600" class="num">≈ 150 · 21%</text>
+
+          <text x="180" y="206" text-anchor="end" fill="var(--ink-2)">Repeat orders</text>
+          <rect class="bar-hover" data-tip="<b>Repeat:</b> est. 20/month today. Bats crack — a 90-day WhatsApp check-in program is the cheapest revenue in this plan." x="190" y="193" width="50" height="18" rx="4" fill="var(--seq-650)"/>
+          <text x="196" y="207" font-size="11.5" fill="#ffffff" font-weight="600" class="num">≈ 20 · 13%</text>
+        </g>
+      </svg>
+      <p class="fig-note">Where to attack first: the <b>inquiries → orders</b> step (automation + guided selection) and the <b>repeat</b> step (buyer database) — both are cheaper than buying new reach.</p>
+    </div>
+
+    <div class="grid-3" style="margin-top:20px;">
+      <div class="card">
+        <h3>Content engine (P4 fix)</h3>
+        <ul>
+          <li>Weekly ratio: 40% performance-test Reels (bounce, edge-hit, sweet-spot slow-mo), 25% bat-literacy education, 20% dispatch proof, 15% player stories</li>
+          <li>Every Reel ends on one comment keyword ("BAT", "850") — never a generic "link in bio"</li>
+          <li>Tamil + Telugu versions of the top 3 performers each month</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Grassroots &amp; ambassadors (P7 fix)</h3>
+        <ul>
+          <li>Sponsor 3–5 TN tournaments per quarter — trophies + jerseys, never cash; winning team plays Toss bats</li>
+          <li>Recruit the best player at each event: bat at cost + referral code = walking proof</li>
+          <li>Tier the network: Player Ambassador → Academy/Coach Partner → Consignment Store Partner</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Paid media — gated (do not skip the gate)</h3>
+        <ul>
+          <li>Turns on only when: (1) new site live with tracking, (2) manufacturing capacity documented</li>
+          <li>Start ₹500–1,000/day retargeting warm traffic only (IG engagers + site visitors)</li>
+          <li>Cold audiences only after retargeting proves ROAS ≥ 3× for two consecutive months</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 MONEY MODEL ============ -->
+  <section id="money">
+    <div class="over-tag">Over 04</div>
+    <h2 class="display">The Money Model</h2>
+    <p class="section-intro">The client can't say what's been invested so far — so this plan refuses to add to that fog. Everything here is built to be <b>tracked from day one</b>: a unit-economics baseline, a strict ₹50K/month budget split, and two 12-month revenue scenarios that get reviewed against actuals every month.</p>
+
+    <div class="fig">
+      <h3>Unit economics baseline (to verify with real records)</h3>
+      <p class="fig-sub">Modeled from catalogue prices (₹450 accessories → ₹2,500 premium willow) and the ₹2L/month estimate.</p>
+      <div class="table-wrap" style="border:none; margin:0;">
+        <table>
+          <tr><th>Metric</th><th>Est. today</th><th>Month-12 target</th><th>How to move it</th></tr>
+          <tr><td>Monthly revenue</td><td class="num">₹2,00,000</td><td class="num">₹5,00,000</td><td>Scenario B below — all levers combined</td></tr>
+          <tr><td>Orders / month</td><td class="num">≈150</td><td class="num">≈320</td><td>Website channel + funnel automation</td></tr>
+          <tr><td>Average order value</td><td class="num">≈₹1,300</td><td class="num">≈₹1,550</td><td>"Toss Kit" bundles (bat + grip + ball + jersey)</td></tr>
+          <tr><td>Repeat-purchase rate</td><td class="num">≈13%</td><td class="num">25%</td><td>Buyer database + 90-day check-in + replacement discount</td></tr>
+          <tr><td>Marketing spend</td><td class="num">unknown</td><td class="num">₹50,000 capped</td><td>Tracked to the rupee against the split below</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="fig">
+      <h3>₹50,000/month marketing budget — where every rupee goes</h3>
+      <p class="fig-sub">Ordered by expected return at this stage. Ads deliberately get less than content — reach without conversion infrastructure is waste.</p>
+      <svg viewBox="0 0 720 250" role="img" aria-label="Budget allocation bar chart. Content production 12000. Retargeting ads 12000. Tournament sponsorship 10000. Website and hosting 8000. Tools and automation 4000. Testing reserve 4000.">
+        <g font-size="12.5">
+          <text x="215" y="31" text-anchor="end" fill="var(--ink-2)">Content production</text>
+          <rect class="bar-hover" data-tip="<b>₹12K Content:</b> shooting kit amortization, editor time, Canva Pro — feeds every other channel" x="225" y="18" width="384" height="16" rx="4" fill="var(--series-1)"/>
+          <text x="615" y="31" fill="var(--ink-2)" font-size="11.5" class="num">₹12K</text>
+          <text x="215" y="69" text-anchor="end" fill="var(--ink-2)">Retargeting ads (gated)</text>
+          <rect class="bar-hover" data-tip="<b>₹12K Ads:</b> ₹400/day retargeting warm traffic only — off until the site is live with tracking" x="225" y="56" width="384" height="16" rx="4" fill="var(--series-1)"/>
+          <text x="615" y="69" fill="var(--ink-2)" font-size="11.5" class="num">₹12K</text>
+          <text x="215" y="107" text-anchor="end" fill="var(--ink-2)">Tournament sponsorship</text>
+          <rect class="bar-hover" data-tip="<b>₹10K Tournaments:</b> trophies + jerseys for 1–2 TN events/month; each event yields 3+ content assets" x="225" y="94" width="320" height="16" rx="4" fill="var(--series-1)"/>
+          <text x="551" y="107" fill="var(--ink-2)" font-size="11.5" class="num">₹10K</text>
+          <text x="215" y="145" text-anchor="end" fill="var(--ink-2)">Website &amp; hosting</text>
+          <rect class="bar-hover" data-tip="<b>₹8K Website:</b> hosting, domain, payment gateway fees, maintenance retainer" x="225" y="132" width="256" height="16" rx="4" fill="var(--series-1)"/>
+          <text x="487" y="145" fill="var(--ink-2)" font-size="11.5" class="num">₹8K</text>
+          <text x="215" y="183" text-anchor="end" fill="var(--ink-2)">Tools &amp; automation</text>
+          <rect class="bar-hover" data-tip="<b>₹4K Tools:</b> DM automation (Manychat tier), link-in-bio, basic analytics" x="225" y="170" width="128" height="16" rx="4" fill="var(--series-1)"/>
+          <text x="359" y="183" fill="var(--ink-2)" font-size="11.5" class="num">₹4K</text>
+          <text x="215" y="221" text-anchor="end" fill="var(--ink-2)">Testing reserve</text>
+          <rect class="bar-hover" data-tip="<b>₹4K Reserve:</b> unallocated — funds one experiment per month (a creator collab, a new format, a regional test)" x="225" y="208" width="128" height="16" rx="4" fill="var(--series-1)"/>
+          <text x="359" y="221" fill="var(--ink-2)" font-size="11.5" class="num">₹4K</text>
+        </g>
+      </svg>
+      <p class="fig-note">Until the site is live, the ₹12K ad line stays unspent or moves to tournaments — never to "boosting posts" without tracking.</p>
+    </div>
+
+    <div class="fig">
+      <h3>12-month revenue scenarios</h3>
+      <p class="fig-sub">Scenario A: only fix the website, change nothing else. Scenario B: full playbook — site + content engine + funnel automation + repeat program + tournaments. Both start from the ₹2L/month estimate; review against actuals monthly.</p>
+      <div class="legend">
+        <span><i style="background:var(--series-1)"></i>Scenario B — full playbook</span>
+        <span><i style="background:var(--series-2)"></i>Scenario A — website fix only</span>
+      </div>
+      <svg viewBox="0 0 740 310" role="img" aria-label="Line chart of monthly revenue over 12 months. Full playbook rises from 2 lakh to about 5 lakh. Website fix only rises from 2 lakh to about 2.6 lakh.">
+        <g stroke="var(--grid)" stroke-width="1">
+          <line x1="40" y1="238" x2="710" y2="238"/><line x1="40" y1="196" x2="710" y2="196"/>
+          <line x1="40" y1="154" x2="710" y2="154"/><line x1="40" y1="112" x2="710" y2="112"/>
+          <line x1="40" y1="70" x2="710" y2="70"/>
+        </g>
+        <g font-size="11" fill="var(--muted)">
+          <text x="34" y="242" text-anchor="end" class="num">1L</text>
+          <text x="34" y="200" text-anchor="end" class="num">2L</text>
+          <text x="34" y="158" text-anchor="end" class="num">3L</text>
+          <text x="34" y="116" text-anchor="end" class="num">4L</text>
+          <text x="34" y="74" text-anchor="end" class="num">5L</text>
+        </g>
+        <line x1="40" y1="280" x2="710" y2="280" stroke="var(--axis)" stroke-width="1"/>
+        <g font-size="11" fill="var(--muted)">
+          <text x="40" y="298" text-anchor="middle">M0</text><text x="150" y="298" text-anchor="middle">M2</text>
+          <text x="260" y="298" text-anchor="middle">M4</text><text x="370" y="298" text-anchor="middle">M6</text>
+          <text x="480" y="298" text-anchor="middle">M8</text><text x="590" y="298" text-anchor="middle">M10</text>
+          <text x="700" y="298" text-anchor="middle">M12</text>
+        </g>
+        <!-- Scenario A -->
+        <polyline points="40,196 95,196 150,189.7 205,185.5 260,183.4 315,181.3 370,179.2 425,177.1 480,175 535,175 590,172.9 645,170.8 700,170.8"
+          fill="none" stroke="var(--series-2)" stroke-width="2"/>
+        <!-- Scenario B -->
+        <polyline points="40,196 95,191.8 150,183.4 205,175 260,162.4 315,149.8 370,137.2 425,124.6 480,112 535,99.4 590,86.8 645,78.4 700,70"
+          fill="none" stroke="var(--series-1)" stroke-width="2.5"/>
+        <g>
+          <circle class="pt" data-tip="<b>M0:</b> ₹2.0L/mo baseline (both scenarios)" cx="40" cy="196" r="4.5" fill="var(--series-1)" stroke="var(--chart-surface)" stroke-width="2"/>
+          <circle class="pt" data-tip="<b>M3, full playbook:</b> ₹2.5L — new site live, funnel automation on" cx="205" cy="175" r="4.5" fill="var(--series-1)" stroke="var(--chart-surface)" stroke-width="2"/>
+          <circle class="pt" data-tip="<b>M6, full playbook:</b> ₹3.4L — tournaments + ambassadors compounding, retargeting on" cx="370" cy="137.2" r="4.5" fill="var(--series-1)" stroke="var(--chart-surface)" stroke-width="2"/>
+          <circle class="pt" data-tip="<b>M12, full playbook:</b> ₹5.0L/mo — 2.5× baseline" cx="700" cy="70" r="4.5" fill="var(--series-1)" stroke="var(--chart-surface)" stroke-width="2"/>
+          <circle class="pt" data-tip="<b>M12, fix-only:</b> ₹2.6L/mo — the website alone recovers ~30%, but growth stalls without the engine" cx="700" cy="170.8" r="4.5" fill="var(--series-2)" stroke="var(--chart-surface)" stroke-width="2"/>
+        </g>
+        <text x="700" y="56" text-anchor="end" font-size="12" font-weight="600" fill="var(--series-1)" class="num">₹5.0L</text>
+        <text x="700" y="190" text-anchor="end" font-size="12" font-weight="600" fill="var(--series-2)" class="num">₹2.6L</text>
+      </svg>
+      <p class="fig-note">The gap between the two lines (~₹2.4L/month by M12) is the price of stopping at "just fix the website." Hover the marked points for the assumptions behind each milestone.</p>
+    </div>
+  </section>
+
+  <!-- ============ 05 ROADMAP ============ -->
+  <section id="roadmap">
+    <div class="over-tag">Over 05</div>
+    <h2 class="display">12-Month Execution Roadmap</h2>
+    <p class="section-intro">Three workstreams, sequenced so nothing depends on something that doesn't exist yet. <b>Digital</b> (blue) builds the infrastructure, <b>Marketing</b> (orange) builds demand, <b>Ops &amp; expansion</b> (aqua) scales what's proven.</p>
+
+    <div class="fig">
+      <h3>Workstream timeline</h3>
+      <p class="fig-sub">Months from kickoff. Bars show active build/run windows; the content engine runs the full year.</p>
+      <div class="legend">
+        <span><i style="background:var(--series-1)"></i>Digital</span>
+        <span><i style="background:var(--series-2)"></i>Marketing</span>
+        <span><i style="background:var(--series-3)"></i>Ops &amp; expansion</span>
+      </div>
+      <svg viewBox="0 0 760 360" role="img" aria-label="Gantt chart of eleven initiatives over twelve months, grouped into digital, marketing, and operations workstreams.">
+        <g stroke="var(--grid)" stroke-width="1">
+          <line x1="190" y1="8" x2="190" y2="330"/><line x1="285" y1="8" x2="285" y2="330"/>
+          <line x1="380" y1="8" x2="380" y2="330"/><line x1="475" y1="8" x2="475" y2="330"/>
+          <line x1="570" y1="8" x2="570" y2="330"/><line x1="665" y1="8" x2="665" y2="330"/>
+        </g>
+        <g font-size="10.5" fill="var(--muted)">
+          <text x="190" y="348" text-anchor="middle">M2</text><text x="285" y="348" text-anchor="middle">M4</text>
+          <text x="380" y="348" text-anchor="middle">M6</text><text x="475" y="348" text-anchor="middle">M8</text>
+          <text x="570" y="348" text-anchor="middle">M10</text><text x="665" y="348" text-anchor="middle">M12</text>
+        </g>
+        <g font-size="11.5">
+          <text x="88" y="26" text-anchor="end" fill="var(--ink-2)">Domain rescue</text>
+          <rect class="bar-hover" data-tip="<b>M0–M1:</b> DNS fixed, holding page live, bio links repointed — this week, not this month" x="95" y="16" width="60" height="14" rx="4" fill="var(--series-1)"/>
+          <text x="88" y="54" text-anchor="end" fill="var(--ink-2)">New site launch</text>
+          <rect class="bar-hover" data-tip="<b>M0–M2:</b> new site live with 301 redirect map, quiz, WhatsApp checkout, tracking" x="95" y="44" width="108" height="14" rx="4" fill="var(--series-1)"/>
+          <text x="88" y="82" text-anchor="end" fill="var(--ink-2)">DM automation</text>
+          <rect class="bar-hover" data-tip="<b>M1–M2:</b> comment-keyword auto-DM live, routed to the single WhatsApp number" x="95" y="72" width="60" height="14" rx="4" fill="var(--series-1)"/>
+          <text x="88" y="110" text-anchor="end" fill="var(--ink-2)">Bat-finder quiz v2</text>
+          <rect class="bar-hover" data-tip="<b>M2–M3:</b> guided-selection flow iterated with real visitor data" x="95" y="100" width="60" height="14" rx="4" fill="var(--series-1)"/>
+
+          <text x="88" y="146" text-anchor="end" fill="var(--ink-2)">Content engine</text>
+          <rect class="bar-hover" data-tip="<b>M0–M12:</b> the 40/25/20/15 content ratio, every week, all year — the one thing that never pauses" x="95" y="136" width="570" height="14" rx="4" fill="var(--series-2)"/>
+          <text x="88" y="174" text-anchor="end" fill="var(--ink-2)">TN tournaments</text>
+          <rect class="bar-hover" data-tip="<b>M2–M6:</b> 3–5 sponsored tournaments per quarter across Chennai/TN" x="95" y="164" width="203" height="14" rx="4" fill="var(--series-2)"/>
+          <text x="88" y="202" text-anchor="end" fill="var(--ink-2)">Ambassador network</text>
+          <rect class="bar-hover" data-tip="<b>M3–M8:</b> first 10 player ambassadors recruited from sponsored events" x="95" y="192" width="250" height="14" rx="4" fill="var(--series-2)"/>
+          <text x="88" y="230" text-anchor="end" fill="var(--ink-2)">Retargeting ads</text>
+          <rect class="bar-hover" data-tip="<b>M3–M12:</b> gated on site + tracking being live; warm audiences only until ROAS proves out" x="95" y="220" width="475" height="14" rx="4" fill="var(--series-2)"/>
+
+          <text x="88" y="266" text-anchor="end" fill="var(--ink-2)">Repeat program</text>
+          <rect class="bar-hover" data-tip="<b>M3–M5:</b> buyer database + 90-day check-in broadcasts + replacement discount" x="95" y="256" width="108" height="14" rx="4" fill="var(--series-3)"/>
+          <text x="88" y="294" text-anchor="end" fill="var(--ink-2)">"Toss ball" pilot</text>
+          <rect class="bar-hover" data-tip="<b>M6–M9:</b> co-branded 'Toss Recommended' ball — curated, not manufactured; tests demand risk-free" x="95" y="284" width="155" height="14" rx="4" fill="var(--series-3)"/>
+          <text x="88" y="322" text-anchor="end" fill="var(--ink-2)">WB / MH expansion</text>
+          <rect class="bar-hover" data-tip="<b>M7–M12:</b> West Bengal then Maharashtra via ambassadors + consignment retail — only after TN engine is self-sustaining" x="95" y="312" width="285" height="14" rx="4" fill="var(--series-3)"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="phase-head"><span class="phase-name">Monthly review scorecard</span><span class="phase-window mono">Same 8 numbers · first Monday of every month</span></div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>KPI</th><th>Baseline (est.)</th><th>M3 target</th><th>M6 target</th><th>M12 target</th></tr>
+        <tr><td>Monthly revenue</td><td class="num">₹2.0L</td><td class="num">₹2.5L</td><td class="num">₹3.4L</td><td class="num">₹5.0L</td></tr>
+        <tr><td>Website orders / month</td><td class="num">0</td><td class="num">25</td><td class="num">60</td><td class="num">110</td></tr>
+        <tr><td>IG followers</td><td class="num">37K</td><td class="num">45K</td><td class="num">55K</td><td class="num">75K</td></tr>
+        <tr><td>Non-follower reach share</td><td class="num">unknown</td><td class="num">30%</td><td class="num">40%</td><td class="num">50%</td></tr>
+        <tr><td>DM → order conversion</td><td class="num">≈21%</td><td class="num">25%</td><td class="num">28%</td><td class="num">30%</td></tr>
+        <tr><td>Repeat-purchase rate</td><td class="num">≈13%</td><td class="num">15%</td><td class="num">20%</td><td class="num">25%</td></tr>
+        <tr><td>Google reviews (cumulative)</td><td class="num">190</td><td class="num">230</td><td class="num">290</td><td class="num">400</td></tr>
+        <tr><td>Active ambassadors</td><td class="num">0</td><td class="num">3</td><td class="num">10</td><td class="num">25</td></tr>
+      </table>
+    </div>
+
+    <div class="callout" style="margin-top:32px;">
+      <div class="tag">The one-line strategy — unchanged, now sequenced</div>
+      <p>Cork the website leak this week. Rebuild the funnel so 37,000 followers can actually buy. Win Tamil Nadu so completely that ambassadors and content make the next region cheaper than the last — and fund each region from the revenue of the previous one. <b>No outside capital, no ad blitz, no step before its dependency.</b></p>
+    </div>
+  </section>
+
+  <!-- ============ 06 DATA ============ -->
+  <section id="data">
+    <div class="over-tag">Over 06</div>
+    <h2 class="display">Data to collect from the client</h2>
+    <p class="section-intro">This analysis runs on estimates because the client's records aren't in hand yet. Here is exactly what to request — each item upgrades a specific chart above from "modeled" to "measured." Ask for these in the next client meeting, in this order.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Priority 1 — changes decisions immediately</h3>
+        <ul class="checklist">
+          <li><div><b>Last 6 months of sales records</b> (any format — notebook, GPay/Paytm history, WooCommerce export)<span class="dim">Upgrades: unit economics, channel mix, revenue baseline</span></div></li>
+          <li><div><b>Total invested so far + monthly running costs</b> (rent, salaries, stock, website)<span class="dim">Upgrades: break-even math, how much of ₹50K is actually available</span></div></li>
+          <li><div><b>Domain + hosting account access</b> (GoDaddy login, who built the new site, its launch date)<span class="dim">Unblocks: entire Track A rescue this week</span></div></li>
+          <li><div><b>Bats produced per week + lead times</b> per category<span class="dim">Unblocks: the paid-media gate; sizes every growth target</span></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Priority 2 — sharpens the model</h3>
+        <ul class="checklist">
+          <li><div><b>IG Insights screenshots</b> (reach, profile visits, follower geography, last 90 days)<span class="dim">Upgrades: funnel chart, tells us which cities to expand to first</span></div></li>
+          <li><div><b>WhatsApp order volume</b> — even a rough daily count<span class="dim">Upgrades: DM → order conversion baseline</span></div></li>
+          <li><div><b>Best-selling 10 SKUs with margins</b><span class="dim">Decides which products the ads and Reels push first</span></div></li>
+          <li><div><b>Google Business Profile insights</b> (calls, direction requests, searches)<span class="dim">Baselines local SEO before optimization</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout lime">
+      <div class="tag">For you — the designer running this engagement</div>
+      <p>Position this document as the working operating plan, not a one-time report: walk the client through Over 01 and Over 02 first (the emergency), get the four Priority-1 data items, then reconvene to replace every "est." figure with real numbers. That turns you from "the person who made the website" into <b>the person running their growth</b> — a retainer conversation, not a project conversation.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span><b>TOSS Sports India</b> — Master Analysis &amp; Turnaround Playbook · v2</span>
+  <span>Sources: live domain check (Aug 2026), Google index of tossports.in, @toss_sportz Instagram, Justdial listing, v1 strategy dossier &amp; founder-provided context</span>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+  var tip = document.getElementById('tip');
+  function show(e){
+    var t = e.target.getAttribute('data-tip');
+    if(!t) return;
+    tip.innerHTML = t;
+    tip.style.display = 'block';
+    move(e);
+  }
+  function move(e){
+    var x = e.clientX + 14, y = e.clientY + 16;
+    var r = tip.getBoundingClientRect();
+    if (x + r.width > window.innerWidth - 8) x = e.clientX - r.width - 10;
+    if (y + r.height > window.innerHeight - 8) y = e.clientY - r.height - 10;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+  function hide(){ tip.style.display = 'none'; }
+  document.querySelectorAll('[data-tip]').forEach(function(el){
+    el.addEventListener('mouseenter', show);
+    el.addEventListener('mousemove', move);
+    el.addEventListener('mouseleave', hide);
+  });
+})();
+</script>
